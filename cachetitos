@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi bonita 💗</title>
+    <style>
+        body { margin: 0; background-color: #000; overflow: hidden; font-family: 'Arial', sans-serif; }
+        #mensaje {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(255,0,0,0.8);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mensaje">Para mi cachetes 💗</div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // 1. Configuración Básica
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 2. Crear la forma del Corazón (Ecuación matemática)
+        // Usamos la misma lógica del video pero adaptada a puntos 3D
+        const points = [];
+        for (let x = -1.5; x <= 1.5; x += 0.05) {
+            for (let y = -1.5; y <= 1.5; y += 0.05) {
+                for (let z = -1.5; z <= 1.5; z += 0.05) {
+                    // Ecuación del corazón: (x^2 + (9/4)y^2 + z^2 - 1)^3 - x^2z^3 - (9/80)y^2z^3 <= 0
+                    const equation = Math.pow(x*x + (9/4)*y*y + z*z - 1, 3) - x*x*Math.pow(z, 3) - (9/80)*y*y*Math.pow(z, 3);
+                    if (equation <= 0) {
+                        points.push(new THREE.Vector3(x, y, z));
+                    }
+                }
+            }
+        }
+
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const material = new THREE.PointsMaterial({ color: 0xff0000, size: 0.02 });
+        const heart = new THREE.Points(geometry, material);
+        
+        // Rotar para que se vea de frente (ajuste de ejes)
+        heart.rotation.x = -Math.PI / 2;
+        scene.add(heart);
+
+        camera.position.z = 3;
+
+        // 3. Animación
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotación suave igual que en el video
+            heart.rotation.z += 0.01;
+            
+            // Efecto de latido
+            const scale = 1 + Math.sin(Date.now() * 0.005) * 0.1;
+            heart.scale.set(scale, scale, scale);
+
+            renderer.render(scene, camera);
+        }
+
+        // Ajuste si se cambia el tamaño de la ventana
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
